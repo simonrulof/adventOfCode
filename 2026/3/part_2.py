@@ -3,7 +3,6 @@ with open("2026/3/input.txt") as file:
 
 lenghtWidth = len(lines)
 lenghtHeight = len(lines[0])
-print(lenghtWidth, lenghtHeight)
 NumSquare = 0
 for i in range(lenghtWidth-1):
     for j in range(lenghtHeight-1):
