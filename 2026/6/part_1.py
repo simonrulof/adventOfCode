@@ -20,6 +20,4 @@ for line in lines:
 
         grid.addNeighbor(id, neighborId)
 
-#grid.print()
-
-grid.calculatePositions()
+grid.getMiddleNode().print()

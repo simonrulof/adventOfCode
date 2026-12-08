@@ -1,3 +1,5 @@
+from math import sqrt
+
 class Node:
 
     def __init__(self, id):
@@ -19,9 +21,11 @@ class Node:
 
     def removeAllNeighbors(self):
         for neighbor in self.neighbors:
-            self.removeNeighbor(neighbor)
+            neighbor.neighbors.remove(self)
+            neighbor.numberOfNeighbor -= 1
 
-        print(len(self.neighbors), self.numberOfNeighbor)
+        self.neighbors = []
+        self.numberOfNeighbor = 0
 
     def print(self, rec = True):
         print(f"{self.id} - {self.position} - {self.numberOfNeighbor}")
@@ -35,6 +39,7 @@ class Node:
 class Grid:
 
     nodes = []
+    orderedNodes = []
 
     def createNode(self, id):
         self.nodes.append(Node(id))
@@ -73,39 +78,23 @@ class Grid:
     def getNextNode(self, currNode, prevNode):
         return sorted(currNode.neighbors, key=lambda x: x.numberOfNeighbor if x != prevNode else 5)[0]
 
-    def calculatePositions(self):
+    def getMiddleNode(self):
         startNode = self.getStartNode()
         prevNode = self.getNextNode(startNode, None)
 
         prevNode.position = (1, 0)
-        increaseX = True
-        increaseXValue = 1
-        increaseYValue = -1
 
-        visitedNodes = [startNode, prevNode]
+        self.orderedNodes = [startNode, prevNode]
 
         currNode = self.getNextNode(prevNode, startNode)
         startNode.removeAllNeighbors()
-        startNode.print()
 
-        while currNode and currNode.numberOfNeighbor > 0:
-            visitedNodes.append(currNode)
+        while currNode and currNode.numberOfNeighbor > 0 and currNode not in self.orderedNodes:
+            self.orderedNodes.append(currNode)
 
-            if visitedNodes[-2].numberOfNeighbor == 2:
-                increaseX = not increaseX
-                if increaseX:
-                    increaseXValue *= -1
-                else:
-                    increaseYValue *= -1
-
-            if increaseX:
-                currNode.position = (visitedNodes[-2].position[0] + increaseXValue, visitedNodes[-2].position[1])
-            else:
-                currNode.position = (visitedNodes[-2].position[0], visitedNodes[-2].position[1] + increaseYValue)
-
-            visitedNodes[-2].removeAllNeighbors()
+            if len(self.orderedNodes) >= 4:
+                self.orderedNodes[-4].removeAllNeighbors()
             if currNode.numberOfNeighbor > 0:
-                currNode = self.getNextNode(currNode, visitedNodes[-2])
+                currNode = self.getNextNode(currNode, self.orderedNodes[-2])
 
-        for node in visitedNodes:
-            node.print(False)
+        return self.orderedNodes[-1]
